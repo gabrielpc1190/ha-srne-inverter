@@ -102,10 +102,7 @@ cruza subredes y sus perfiles no sondean capacidades por unidad. GADI (2 SunGold
 > en vivo, despliegue a GADI, vista Lovelace, documentación). Para monitoreo normal no hay nada que retomar —
 > revisar la vista Lovelace "Inversores Cliente" o las entidades `sensor.client_inv_{1,2}_*` alcanza.
 >
-> **Pendiente real que queda**: inventariar los **6 inversores de Yoga** — barrido TCP 8899 en la VLAN IoT de
-> Yoga (router `10.45.14.59`) para levantar sus IPs y seriales, y después correr `tools/probe.py` contra cada
-> uno (ver el README, sección "inventariar unidades nuevas") antes de poder darlos de alta como config entries.
-> No hay fecha comprometida para esto.
+> **9-dic-2026:** el segundo sitio (6 inversores, que contestan solo en la dirección Modbus 255) ya está dado de alta en el HA de GADI. Para eso se añadieron los sensores de las cadenas PV (`pv1_*` en el bloque `battery`; `pv2_*` en el bloque propio `pv2`, 0x010F), el total derivado `pv_power_total` y el rango de esclavo hasta 255 (commit `8b8ad67`, 255 pruebas). Los datos de ese sitio (IPs, seriales) no van en este repo público.
 >
 > Si en el futuro hace falta tocar código de nuevo (un hallazgo de campo, un firmware distinto en Yoga, etc.),
 > arrancar por las notas de la prueba en vivo (fuera de este repo, ver arriba) y el
@@ -124,8 +121,7 @@ cruza subredes y sus perfiles no sondean capacidades por unidad. GADI (2 SunGold
 | 1 (host del paralelo) | `192.0.2.240` | `1234567001` | 1 |
 | 2 | `192.0.2.242` | `1234567002` | 2 |
 
-Web del logger: `http://<ip>/status.html` (auth básica `admin`/`admin`) expone el serial como `cover_mid`. Los de
-Yoga: pendiente inventariar (barrido TCP 8899 en la VLAN IoT de Yoga; router `10.45.14.59`). Herramientas ya
+Web del logger: `http://<ip>/status.html` (auth básica `admin`/`admin`) expone el serial como `cover_mid`. Los de Yoga: dados de alta el 9-dic-2026 (esclavo 255; datos en la carpeta local del cliente). Herramientas ya
 existentes que hablan V5 con estos equipos: `Redes-Clientes/ClientA/tools/` (`client_inverters_read.py`,
 `client_watch.py`, `client_test_register.py`, `client_set_user_voltages.py`).
 
