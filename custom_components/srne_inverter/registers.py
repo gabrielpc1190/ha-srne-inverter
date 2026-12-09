@@ -173,6 +173,11 @@ BLOCKS: tuple[Block, ...] = (
     Block(0xE210, 15, "control_high", BlockTier.WARM),
     Block(0x0014, 10, "device_info", BlockTier.COLD),
     Block(0xF02C, 24, "meter", BlockTier.COLD),
+    # PV2 (second MPPT string) sits right after the "battery" block. Own block on
+    # purpose: a unit without 0x010F-0x0111 degrades by itself and never takes the
+    # battery block (SOC, voltage) down with it. Appended last so the order of the
+    # first ten blocks stays as it was.
+    Block(0x010F, 3, "pv2", BlockTier.HOT),
 )
 
 V, A, HZ, C, W, VA, PCT, AH, KWH, D = (
@@ -195,6 +200,22 @@ FIELDS: tuple[Field, ...] = (
           precision=1),
     Field(0x0100, 11, "charge_state", "Charge State", kind=FieldKind.ENUM,
           enum=CHARGE_STATE),
+    # PV1 string, 0x0107-0x0109 (SRNE V1.96). Read since the first release as part
+    # of this block but never mapped; a unit with no panels reports zeros.
+    Field(0x0100, 7, "pv1_voltage", "PV1 Voltage", scale=0.1, unit=V,
+          device_class="voltage", state_class=MEAS, precision=1),
+    Field(0x0100, 8, "pv1_current", "PV1 Current", scale=0.1, unit=A,
+          device_class="current", state_class=MEAS, precision=1),
+    Field(0x0100, 9, "pv1_power", "PV1 Power", unit=W,
+          device_class="power", state_class=MEAS),
+
+    # --- pv2 0x010F -------------------------------------------------------
+    Field(0x010F, 0, "pv2_voltage", "PV2 Voltage", scale=0.1, unit=V,
+          device_class="voltage", state_class=MEAS, precision=1),
+    Field(0x010F, 1, "pv2_current", "PV2 Current", scale=0.1, unit=A,
+          device_class="current", state_class=MEAS, precision=1),
+    Field(0x010F, 2, "pv2_power", "PV2 Power", unit=W,
+          device_class="power", state_class=MEAS),
 
     # --- faults 0x0200 --------------------------------------------------
     Field(0x0200, 4, "fault_word_1", "Fault Word 1", kind=FieldKind.HEX,
@@ -480,6 +501,9 @@ DERIVED: tuple[Derived, ...] = (
             device_class="power", state_class=MEAS, precision=1),
     Derived("load_power_total", "Load Power Total", "add",
             ("load_power_l1", "load_power_l2"), unit=W,
+            device_class="power", state_class=MEAS, precision=0),
+    Derived("pv_power_total", "PV Power Total", "add",
+            ("pv1_power", "pv2_power"), unit=W,
             device_class="power", state_class=MEAS, precision=0),
 )
 

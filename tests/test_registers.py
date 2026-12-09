@@ -14,6 +14,7 @@ from tests.conftest import FIXTURES
 _VERIFIED_SEGMENTS = (
     (0x0014, 0x001D),  # device_info
     (0x0100, 0x010E),  # battery
+    (0x010F, 0x0111),  # pv2 -- SRNE V1.96 and read live on six units (2026-12-09)
     (0x0200, 0x023F),  # faults + inverter_a + inverter_b
     (0xE000, 0xE02F),  # settings_low + settings_high
     (0xE200, 0xE21E),  # control_low + control_high
@@ -330,3 +331,28 @@ def test_decode_distinguishes_boost_from_equalize(client_equalize_distinct):
     assert values["boost_voltage"] == pytest.approx(144 * 0.4)     # 57.6 V
     assert values["float_voltage"] == pytest.approx(144 * 0.4)     # 57.6 V
     assert values["equalize_voltage"] != values["boost_voltage"]
+
+
+def test_pv_strings_decode_and_the_total_adds_both():
+    """PV1 lives inside the battery block (0x0107-0x0109) and PV2 in its own
+    block (0x010F-0x0111). Raw words are a real read of one inverter on
+    2026-12-09 (its string 1 sat about 100 V under string 2)."""
+    values = R.decode(
+        {0x0107: 2539, 0x0108: 5, 0x0109: 133, 0x010F: 3565, 0x0110: 5, 0x0111: 189}
+    )
+    assert values["pv1_voltage"] == pytest.approx(253.9)
+    assert values["pv1_current"] == pytest.approx(0.5)
+    assert values["pv1_power"] == 133
+    assert values["pv2_voltage"] == pytest.approx(356.5)
+    assert values["pv2_current"] == pytest.approx(0.5)
+    assert values["pv2_power"] == 189
+    assert values["pv_power_total"] == pytest.approx(322)
+
+
+def test_pv2_is_its_own_block_so_a_unit_without_it_keeps_its_battery_block():
+    battery = next(b for b in R.BLOCKS if b.name == "battery")
+    pv2 = next(b for b in R.BLOCKS if b.name == "pv2")
+    assert pv2.addr == battery.addr + battery.count  # adjacent, not merged
+    assert {f.key for f in R.fields_for(pv2.addr)} == {
+        "pv2_voltage", "pv2_current", "pv2_power",
+    }

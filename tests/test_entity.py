@@ -281,7 +281,7 @@ async def test_field_entity_unavailable_when_its_block_has_never_been_read(
 ):
     """Fix round 1, Finding 4 (first half). Fails BOTH of probe()'s attempts
     (`retries=1`, so 2 attempts) at exactly the device_info block (the 9th
-    of the 10 blocks in registers.BLOCKS' own declared order) while every
+    of the 11 blocks in registers.BLOCKS' own declared order) while every
     other block succeeds -- this classifies device_info UNKNOWN (a
     transient failure, never UNSUPPORTED), so hardware_version has
     genuinely never produced a value: it is absent from

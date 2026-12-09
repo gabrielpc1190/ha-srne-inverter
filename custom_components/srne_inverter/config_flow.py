@@ -60,7 +60,8 @@ STEP_USER_SCHEMA = vol.Schema(
         ),
         vol.Optional(CONF_SERIAL, default=""): str,
         vol.Required(CONF_SLAVE_ID, default=DEFAULT_SLAVE_ID): vol.All(
-            vol.Coerce(int), vol.Range(min=1, max=247)
+            # 255, not 247: some units only answer at 255, the wildcard address.
+            vol.Coerce(int), vol.Range(min=1, max=255)
         ),
         vol.Required(CONF_SCAN_INTERVAL, default=DEFAULT_SCAN_INTERVAL): vol.All(
             vol.Coerce(int), vol.Range(min=5, max=600)

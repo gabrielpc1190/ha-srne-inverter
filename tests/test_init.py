@@ -190,8 +190,8 @@ async def test_setup_raises_not_ready_when_the_first_refresh_fails(
     """Fix round 1, Finding 6 -- the probe can succeed completely (every
     block SUPPORTED) and the very next read still fail, e.g. the session
     dying the instant after the probe finished. `read_errors` is a queue of
-    exactly 10 `None`s (one per `registers.BLOCKS` block, consumed in order
-    by the probe's own 10 reads) followed by one real failure, which lands
+    exactly 11 `None`s (one per `registers.BLOCKS` block, consumed in order
+    by the probe's own 11 reads) followed by one real failure, which lands
     on the coordinator's OWN first refresh cycle -- seeded to re-read only
     the HOT tier after a successful probe (Task 7's own scheduling), whose
     first block is "battery".
@@ -219,7 +219,7 @@ async def test_setup_raises_not_ready_when_the_first_refresh_fails(
     """
     transport = FakeTransport(
         client_registers_synthetic_complete,
-        read_errors=[None] * 10
+        read_errors=[None] * 11
         + [TransportConnectionError("session died right after the probe")],
     )
     entry = MockConfigEntry(

@@ -366,3 +366,15 @@ def test_port_outside_valid_range_is_rejected_by_the_schema():
     with pytest.raises(vol.Invalid):
         STEP_USER_SCHEMA({**USER_INPUT, CONF_PORT: 0})
     STEP_USER_SCHEMA({**USER_INPUT, CONF_PORT: 8899})
+
+
+def test_slave_id_255_is_accepted_but_256_and_0_are_not():
+    """Some units only answer at Modbus address 255 (the wildcard address):
+    a whole site of six inverters behind Solarman loggers answers `Empty`
+    for 1-10 and 16 and only 255 returns data. The form used to stop at 247
+    and made them impossible to add."""
+    STEP_USER_SCHEMA({**USER_INPUT, CONF_SLAVE_ID: 255})
+    with pytest.raises(vol.Invalid):
+        STEP_USER_SCHEMA({**USER_INPUT, CONF_SLAVE_ID: 256})
+    with pytest.raises(vol.Invalid):
+        STEP_USER_SCHEMA({**USER_INPUT, CONF_SLAVE_ID: 0})

@@ -253,20 +253,20 @@ async def test_derived_sensor_goes_unavailable_when_an_input_field_is_reclassifi
     `load_power_l1 + <frozen, stale load_power_l2>` forever -- a plausible,
     silently wrong watt figure with nothing on the dashboard indicating it.
 
-    read_errors is a queue of 17 `None`s (consumed one per read_holding
-    call, matching the probe's 10 blocks + the first refresh's 4 HOT-tier
+    read_errors is a queue of 19 `None`s (consumed one per read_holding
+    call, matching the probe's 11 blocks + the first refresh's 5 HOT-tier
     blocks + the second refresh's first 3 HOT-tier blocks -- battery,
     faults, inverter_a -- in registers.BLOCKS' own declared order) followed
     by one real UnsupportedRegisterError, landing exactly on the SECOND
     refresh's read of "inverter_b" (the 4th HOT-tier block). Confirmed by
     hand against transport.reads before writing this (not guessed): the
-    18th read_holding call (0-indexed 17) is 0x0223 on the second refresh,
+    20th read_holding call (0-indexed 19) is 0x0223 on the second refresh,
     matching test_setup_raises_not_ready_when_the_first_refresh_fails'
     established "queue N Nones then the real error" convention.
     """
     transport = FakeTransport(
         client_registers_synthetic_complete,
-        read_errors=[None] * 17 + [UnsupportedRegisterError("fake: 0x0223 absent")],
+        read_errors=[None] * 19 + [UnsupportedRegisterError("fake: 0x0223 absent")],
     )
     entry = await setup_entry(hass, transport)
     total_before = hass.states.get("sensor.client_inv_1_load_power_total")

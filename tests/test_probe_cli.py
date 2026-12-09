@@ -95,7 +95,7 @@ def test_render_report_marks_unsupported_block_and_lists_it_missing(
 
     assert missing == ["control_high"]
     out = capsys.readouterr().out
-    assert "9/10 blocks supported; missing: control_high" in out
+    assert "10/11 blocks supported; missing: control_high" in out
     assert "-- " in out
     assert "illegal data address" in out
     assert "battery_soc" in out  # decoded values section is populated

@@ -148,10 +148,10 @@ UNITS = (
 # platform -- independently confirmed by tests/test_number_select.py's own
 # `== 18` / `== 5` assertions and by progress.md's Task 10 entity-inventory
 # check (82 fields - 23 writable = 59, + 2 derived = 61 sensors + 1 binary
-# sensor). switch/button are always exactly one each, regardless of probe
+# sensor), plus 6 PV string fields and 1 derived PV total added 2026-12-09 = 68. switch/button are always exactly one each, regardless of probe
 # outcome (switch.py/button.py add their single entity unconditionally).
 EXPECTED_ENTITY_COUNTS = {
-    "sensor": 61,
+    "sensor": 68,
     "binary_sensor": 1,
     "number": 18,
     "select": 5,

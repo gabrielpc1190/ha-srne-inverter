@@ -273,15 +273,15 @@ async def test_diagnostics_on_a_dead_first_refresh_still_shows_the_probe(
 
     Fix round 1: this used to assert `registers == {}` / `values == {}`
     here -- exactly the "raw registers discarded when they are the only
-    data left" defect. The probe read all 178 registers across the 10
-    declared blocks (15+8+19+23+24+24+16+15+10+24) before the session
+    data left" defect. The probe read all 181 registers across the 11
+    declared blocks (15+8+19+23+24+24+16+15+10+24+3) before the session
     died; this now asserts the fallback to `probe_result.registers`
     actually surfaces them, plus `coordinator.last_exception` carrying the
     real cause (host redacted) since `entry.reason` is empty on this path.
     """
     transport = FakeTransport(
         client_registers_synthetic_complete,
-        read_errors=[None] * 10
+        read_errors=[None] * 11
         + [TransportConnectionError("session died right after the probe")],
     )
     entry = MockConfigEntry(
@@ -308,7 +308,7 @@ async def test_diagnostics_on_a_dead_first_refresh_still_shows_the_probe(
     # The probe's own snapshot survives even though the coordinator's own
     # refresh cycle never completed -- this is the whole point of the fix.
     assert diag["registers_source"] == "probe"
-    assert len(diag["registers"]) == 178
+    assert len(diag["registers"]) == 181
     assert diag["registers"]["0x0100"] == 55
     assert diag["values"]["battery_soc"] == 55
 

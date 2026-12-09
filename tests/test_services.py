@@ -299,7 +299,7 @@ async def test_service_call_against_a_failed_reload_raises_validation_error(
 
     dying_transport = FakeTransport(
         client_registers_synthetic_complete,
-        read_errors=[None] * 10
+        read_errors=[None] * 11
         + [TransportConnectionError("session died right after the probe")],
     )
     with patch(
